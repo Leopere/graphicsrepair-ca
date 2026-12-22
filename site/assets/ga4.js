@@ -32,7 +32,10 @@
     posthog.init('phc_CQKVE4xzQdjKyrmmh2bmvwDneoiqgCS47bFzyiiNLiEX', {
       api_host: apiHost,
       ui_host: 'https://posthog.a250.ca',
-      person_profiles: 'identified_only',
+      person_profiles: 'always',
+      autocapture: true,
+      capture_pageview: true,
+      capture_pageleave: true,
     });
     load(apiHost + '/static/array.js');
   }

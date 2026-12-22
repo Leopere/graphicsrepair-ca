@@ -266,6 +266,7 @@
       const payload = buildLeadPayload(form, phoneSetup, document.documentElement.lang);
       try {
         await submitLeadPayload(payload, window.ContactForm);
+        window.gtag && window.gtag('event', 'generate_lead', { event_category: 'contact_form' });
         form.reset();
         form.elements.start_time.value = String(Math.floor(Date.now() / 1000));
         phoneSetup.update();

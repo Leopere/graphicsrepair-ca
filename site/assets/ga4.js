@@ -47,4 +47,19 @@
     rdt('init', 'a2_k55egzmwtxgz');
     rdt('track', 'PageVisit');
   }
+
+  if (!window.fbq) {
+    const fbq = window.fbq = function () {
+      if (fbq.callMethod) fbq.callMethod.apply(fbq, arguments);
+      else fbq.queue.push(arguments);
+    };
+    window._fbq = window._fbq || fbq;
+    fbq.push = fbq;
+    fbq.loaded = true;
+    fbq.version = '2.0';
+    fbq.queue = [];
+    load('https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', '1764271592154730');
+    fbq('track', 'PageView');
+  }
 })();

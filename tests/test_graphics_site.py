@@ -277,6 +277,9 @@ def validate_site() -> None:
                 parsed = urlparse(target)
                 if parsed.scheme:
                     assert parsed.scheme == "https"
+                    if name == "img" and attribute == "src" and parsed.netloc == "www.facebook.com":
+                        assert target == "https://www.facebook.com/tr?id=1764271592154730&ev=PageView&noscript=1"
+                        continue
                     assert parsed.netloc in {"graphicsrepair.ca", "motherboardrepair.ca", "notomo.colinknapp.com"}
 
     english = (SITE / "index.html").read_text(encoding="utf-8").lower()

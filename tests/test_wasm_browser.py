@@ -10,6 +10,8 @@ import json
 import os
 import shutil
 import socketserver
+import subprocess
+import sys
 import threading
 import time
 from pathlib import Path
@@ -38,6 +40,23 @@ def browser_executable() -> str | None:
     return next((candidate for candidate in candidates if candidate and Path(candidate).is_file()), None)
 
 
+def isolated_browser(function):
+    """Keep sync Playwright greenlets out of the concurrent suite's worker threads."""
+    @functools.wraps(function)
+    def invoke(*args, **kwargs):
+        if threading.current_thread() is threading.main_thread():
+            return function(*args, **kwargs)
+        subprocess.run(
+            [sys.executable, "-c",
+             "import json, runpy, sys; path, name, data = sys.argv[1:]; "
+             "args, kwargs = json.loads(data); runpy.run_path(path)[name](*args, **kwargs)",
+             str(Path(__file__).resolve()), function.__name__, json.dumps([args, kwargs])],
+            check=True, timeout=90,
+        )
+    return invoke
+
+
+@isolated_browser
 def test_root_favicon() -> None:
     handler = functools.partial(QuietHandler, directory=SITE)
     server = socketserver.ThreadingTCPServer(("127.0.0.1", 0), handler)
@@ -73,6 +92,7 @@ def test_root_favicon() -> None:
         thread.join(timeout=5)
 
 
+@isolated_browser
 def test_wasm_submission_contract(expire_first_proof: bool = False, locale: str = "", clock_skew: int = 0, reject_all: bool = False, fallback: bool = False, screen_repair: bool = False) -> None:
     handler = functools.partial(QuietHandler, directory=SITE)
     server = socketserver.ThreadingTCPServer(("127.0.0.1", 0), handler)
@@ -223,6 +243,7 @@ def test_wasm_submission_contract(expire_first_proof: bool = False, locale: str 
     assert "form_proof_counter" in payload
 
 
+@isolated_browser
 def test_notomo_link_csp() -> None:
     """The browser admits only the two owned carry endpoints, including tokens."""
     handler = functools.partial(QuietHandler, directory=SITE)

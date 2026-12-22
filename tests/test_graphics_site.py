@@ -205,8 +205,10 @@ def validate_site() -> None:
             assert required in text, f"{path} is missing {required}"
         assert "session replay" not in source.lower()
         assert_notomo_embed(source, HOME_CONNECT_SRC)
-        assert "google-analytics" not in source.lower()
-        assert "googletagmanager" not in source.lower()
+        assert source.count('src="/assets/ga4.js"') == 1
+        assert "https://www.googletagmanager.com;" in source
+        assert "https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com;" in source
+        assert "https://*.google-analytics.com https://*.googletagmanager.com;" in source
         assert "plausible" not in source.lower()
         assert 'form_id" value="graphics_card_repair_quote"' in source
         for field_name in (

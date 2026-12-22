@@ -1,6 +1,6 @@
 """Shared Notomo embed assertions for the Graphics Repair production artifact."""
 
-NOTOMO_INTEGRITY = "sha384-2pTtsurqO/Z0ssY0NXuxa4nndtscVtnZenYFchX4OvKlCMS+qy6YRRLFtiC2+ISo"
+NOTOMO_INTEGRITY = "sha384-2pTtsurqO/Z0ssY0NXuxa4nndtscVtnZenYFchX4OvKlCMS+qy6YRRLFtiC2+ISo sha384-J2Jisio8cU2th3GeXoIuITKiKU8sQb9BdA218XAh/snexm2oyQNqIQtZp8UwZXNL"
 HOME_CONNECT_SRC = (
     "connect-src 'self' https://forms.motherboardrepair.ca "
     "https://notomo.colinknapp.com/collect https://notomo.colinknapp.com/replay "

@@ -93,6 +93,7 @@ def test_wasm_submission_contract(expire_first_proof: bool = False, locale: str 
             executable = browser_executable()
             browser = playwright.chromium.launch(executable_path=executable) if executable else playwright.chromium.launch()
             page = browser.new_page()
+            page.add_init_script("window.events = []; window.gtag = (...args) => window.events.push(args);")
             origin = f"http://127.0.0.1:{server.server_address[1]}"
             page.route("**/*", lambda route: route.continue_() if route.request.url.startswith(origin + "/") else route.abort())
             # Contact fixtures must not send analytics to the live property.
@@ -187,6 +188,7 @@ def test_wasm_submission_contract(expire_first_proof: bool = False, locale: str 
             page.locator('#repair-form button[type="submit"]').click()
             if reject_all:
                 page.locator("#form-status.error").wait_for(state="visible", timeout=15000)
+                assert page.evaluate("window.events") == []
                 assert page.locator('[name="message"]').input_value() == "Intercepted browser contract; no production lead is created."
                 assert page.locator("#form-status").inner_text() == page.locator("#repair-form").get_attribute("data-error")
                 assert page.locator('[name="rush_service"]').is_checked()
@@ -196,6 +198,7 @@ def test_wasm_submission_contract(expire_first_proof: bool = False, locale: str 
                 return
             try:
                 page.locator("#form-status.success").wait_for(state="visible", timeout=15000)
+                assert page.evaluate("window.events") == [["event", "generate_lead", {"event_category": "contact_form"}]]
             except Exception as error:
                 raise AssertionError(f"{locale=} {clock_skew=} {fallback=} {proof_requests=} {submit_requests=} {proof_ages=} status={page.locator('#form-status').inner_text()}") from error
             assert not page.locator('[name="rush_service"]').is_checked()
